@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PTH Arma Reforger Launcher</title>
+
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'League Spartan', sans-serif;
+    color: white;
+    background: url('PTHBanner.png') no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Blur Overlay */
+body::before {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(8px);
+    background: rgba(0,0,0,0.65);
+    z-index: -1;
+}
+
+.container {
+    text-align: center;
+    padding-top: 40px;
+}
+
+h1 {
+    font-size: 48px;
+    letter-spacing: 4px;
+}
+
+.server-list {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+.server {
+    background: rgba(20,20,20,0.75);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 25px;
+    width: 260px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+.server h2 {
+    font-size: 26px;
+}
+
+.players {
+    font-size: 22px;
+    color: #4cd137;
+}
+
+.queue {
+    font-size: 18px;
+    color: #f1c40f;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 12px;
+    border: none;
+    background: linear-gradient(45deg, #c0392b, #e74c3c);
+    color: white;
+    font-size: 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    font-family: 'League Spartan', sans-serif;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.footer {
+    margin-top: 40px;
+}
+
+.footer a {
+    margin: 10px;
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+    border: 1px solid #555;
+    padding: 12px 25px;
+    border-radius: 6px;
+    background: rgba(0,0,0,0.6);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>PHOENIX TACTICAL HARDCORE</h1>
+
+    <div class="server-list">
+        <div class="server">
+            <h2>SERVER 1</h2>
+            <div class="players" id="players1">Lade...</div>
+            <div class="queue" id="queue1">Queue: -</div>
+            <button onclick="joinServer('62.192.153.13:2001')">JOIN SERVER</button>
+        </div>
+
+        <div class="server">
+            <h2>SERVER 2</h2>
+            <div class="players" id="players2">Lade...</div>
+            <div class="queue" id="queue2">Queue: -</div>
+            <button onclick="joinServer('193.46.81.67:2001')">JOIN SERVER</button>
+        </div>
+
+        <div class="server">
+            <h2>SERVER 3</h2>
+            <div class="players" id="players3">Lade...</div>
+            <div class="queue" id="queue3">Queue: -</div>
+            <button onclick="joinServer('62.192.153.21:2001')">JOIN SERVER</button>
+        </div>
+
+        <div class="server">
+            <h2>SERVER 4</h2>
+            <div class="players" id="players4">Lade...</div>
+            <div class="queue" id="queue4">Queue: -</div>
+            <button onclick="joinServer('193.46.81.89:2001')">JOIN SERVER</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <a href="https://www.discord.gg/phoenix-tactical" target="_blank">DISCORD</a>
+        <a href="https://phoenix-tactical-hardcore.com/" target="_blank">WEBSEITE</a>
+    </div>
+</div>
+
+<script>
+// Steam Direkt Join
+function joinServer(ip) {
+    window.location.href = "steam://run/1874880//-connect=" + ip;
+}
+
+// BattleMetrics Server IDs
+const servers = {
+    1: "35548323",
+    2: "32787729",
+    3: "36218524",
+    4: "32657134"
+};
+
+async function updateServers() {
+    for (let i = 1; i <= 4; i++) {
+        try {
+            let res = await fetch(`https://api.battlemetrics.com/servers/${servers[i]}`);
+            let data = await res.json();
+
+            let players = data.data.attributes.players;
+            let maxPlayers = data.data.attributes.maxPlayers;
+            let queue = data.data.attributes.details?.queue || 0;
+
+            document.getElementById("players" + i).innerText = players + " / " + maxPlayers + " Spieler";
+            document.getElementById("queue" + i).innerText = "Queue: " + queue;
+        } catch {
+            document.getElementById("players" + i).innerText = "Offline";
+            document.getElementById("queue" + i).innerText = "Queue: -";
+        }
+    }
+}
+
+// Alle 30 Sekunden aktualisieren
+updateServers();
+setInterval(updateServers, 30000);
+</script>
+
+</body>
+</html>
